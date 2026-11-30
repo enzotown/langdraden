@@ -26,7 +26,7 @@ gör att det är topparna som jämförs.
 ## Rösten
 
 14 meningar i `ljud/roster.txt`, genererade med `python3 verktyg/rost.py langdraden` (Shipholms
-`speak`, röst `nst`, fart 0.9). Saknad mening faller tillbaka på `speechSynthesis` med sv-SE.
+`speak`, röst `nst`, fart 0.9). Saknad mening blir tyst – ingen talsyntes som reserv.
 
 ## AI och integritet
 
