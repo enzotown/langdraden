@@ -16,6 +16,9 @@
 (function () {
   'use strict';
 
+  // Skolappar's snippet (kotten.js from skolappar.org): rounds for a teacher's class mode
+  const report = (name, value) => window.skolappar?.event(name, value);
+
   var cv = document.getElementById('c');
   var ctx = cv.getContext('2d');
   var errs = [];
@@ -659,7 +662,9 @@
     G.sel = null; G.drag = null;
     G.forsok = 0; G.glow = 0; G.glowId = null;
     G.trapp = 0; G.tid = 0; G.saidT = -1; G.hint = '';
+    G.forstaRatt = null;   /* sticks in the right place at the first check (for the round's result) */
     uScale();
+    if (G.fas === 'spel') report('round_start');   /* a round = one row of five sticks */
   }
 
   function startSpel() {
@@ -714,8 +719,12 @@
 
   function kontroll() {
     var o = ordning();
-    if (o !== 0) return klar(o === 1);
+    if (o !== 0) {
+      if (G.forstaRatt === null) G.forstaRatt = 5;
+      return klar(o === 1);
+    }
     G.forsok++;
+    report('hint');
     nej();
     var riktning = 1; /* vilket håll barnet är närmast: räkna rätt platser */
     var sorterad = G.pins.slice().sort(function (a, b) { return a.len - b.len; });
@@ -725,6 +734,7 @@
       if (G.slot[i] === sorterad[4 - i].id) rattNer++;
     }
     if (rattNer > rattUpp) riktning = -1;
+    if (G.forstaRatt === null) G.forstaRatt = Math.max(rattUpp, rattNer);
 
     /* bara de pinnar som ligger fel flyttas tillbaka — resten står kvar */
     var kvar = [];
@@ -762,6 +772,8 @@
     G.asc = asc;
     G.trapp = 0;
     G.stjarnor = Math.min(4, G.stjarnor + 1);
+    /* the share of the five sticks that were in the right place at the first check */
+    report('round_done', Math.round(100 * G.forstaRatt / 5));
     pling();
     burst(W / 2, L.rowBase - L.maxH * 0.4, 16);
     say('Nu blir det en trappa!', true);
